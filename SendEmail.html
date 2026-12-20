@@ -1,44 +1,96 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Mass Email Sender — EKR Circuit Desk</title>
+  <title>Mass Email Sender — EKR</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cascadia+Code:wght@400;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
   <style>
-    :root {
+    :root,
+    :root[data-theme="dark"] {
       --paper: #2a2823;
       --surface: #34312b;
       --surface-alt: #24221d;
       --field: #1e1d19;
       --ink: #f3efe6;
       --muted: #b6afa0;
+      --placeholder: #7c7566;
+      --border-subtle: #575246;
+      --frame-ink: #12110e;
       --blue: #2563eb;
       --blue-bright: #3b82f6;
+      --blue-text: #60a5fa;
       --blue-soft: rgba(37, 99, 235, 0.36);
       --orange: #ea580c;
       --orange-bright: #f97316;
+      --orange-text: #fb923c;
       --orange-soft: rgba(234, 88, 12, 0.34);
       --grid-line: rgba(15, 14, 12, 0.68);
       --trace-blue: rgba(59, 130, 246, 0.32);
       --trace-orange: rgba(249, 115, 22, 0.30);
+      --canvas-focus: #22201b;
+      --tool-hover: #463b2d;
+      --badge-bg: rgba(37, 99, 235, 0.24);
+      --badge-text: #93c5fd;
+      --valid-bg: #172845;
+      --valid-text: #bfdbfe;
+      --error-bg: #3b151a;
+      --error-text: #fecdd3;
+      --overlay-bg: rgba(18, 17, 14, 0.75);
+      --radial-blue: rgba(37, 99, 235, 0.16);
+      --radial-orange: rgba(234, 88, 12, 0.14);
+    }
+
+    :root[data-theme="light"] {
+      --paper: #e8e1d5;
+      --surface: #f7f4ed;
+      --surface-alt: #dfd7c8;
+      --field: #ffffff;
+      --ink: #141a24;
+      --muted: #4b5563;
+      --placeholder: #8a8377;
+      --border-subtle: #9a9182;
+      --frame-ink: #141a24;
+      --blue: #1d4ed8;
+      --blue-bright: #2563eb;
+      --blue-text: #1d4ed8;
+      --blue-soft: rgba(29, 78, 216, 0.22);
+      --orange: #ea580c;
+      --orange-bright: #f97316;
+      --orange-text: #c2410c;
+      --orange-soft: rgba(234, 88, 12, 0.22);
+      --grid-line: rgba(20, 26, 36, 0.24);
+      --trace-blue: rgba(29, 78, 216, 0.26);
+      --trace-orange: rgba(234, 88, 12, 0.26);
+      --canvas-focus: #fcfdff;
+      --tool-hover: #ffedd5;
+      --badge-bg: #dbeafe;
+      --badge-text: #1d4ed8;
+      --valid-bg: #eff6ff;
+      --valid-text: #1e3a8a;
+      --error-bg: #fff1f2;
+      --error-text: #9f1239;
+      --overlay-bg: rgba(20, 26, 36, 0.55);
+      --radial-blue: rgba(29, 78, 216, 0.10);
+      --radial-orange: rgba(234, 88, 12, 0.10);
     }
 
     body {
       font-family: 'Segoe UI Variable', 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
       background-color: var(--paper);
       background-image:
-        radial-gradient(circle at 15% 10%, rgba(234, 88, 12, 0.14), transparent 38%),
-        radial-gradient(circle at 86% 88%, rgba(37, 99, 235, 0.16), transparent 40%),
+        radial-gradient(circle at 15% 10%, var(--radial-orange), transparent 38%),
+        radial-gradient(circle at 86% 88%, var(--radial-blue), transparent 40%),
         linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
         linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
       background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px;
       color: var(--ink);
       overflow-x: hidden;
+      transition: background-color 180ms ease, color 180ms ease;
     }
 
     .font-mono,
@@ -79,12 +131,11 @@
       stroke-width: 1.75;
     }
 
-    /* Double-square offset shadows (Blue + Orange) */
     .double-frame {
       position: relative;
       z-index: 1;
       background: var(--surface);
-      border: 2px solid #12110e;
+      border: 2px solid var(--frame-ink);
       box-shadow:
         8px 8px 0px var(--blue),
         16px 16px 0px var(--orange);
@@ -96,7 +147,7 @@
       position: absolute;
       width: 10px;
       height: 10px;
-      border: 2px solid #12110e;
+      border: 2px solid var(--frame-ink);
       background: var(--paper);
       box-shadow: inset 0 0 0 2px var(--blue-bright);
     }
@@ -115,7 +166,7 @@
     .double-card {
       position: relative;
       background: var(--surface-alt);
-      border: 1.5px solid #12110e;
+      border: 1.5px solid var(--frame-ink);
       box-shadow:
         4px 4px 0px var(--blue-soft),
         8px 8px 0px var(--orange-soft);
@@ -123,9 +174,13 @@
 
     .double-input {
       background: var(--field);
-      border: 1.5px solid #575246;
+      border: 1.5px solid var(--border-subtle);
       color: var(--ink);
       transition: border-color 140ms ease, box-shadow 140ms ease, transform 140ms ease;
+    }
+
+    .double-input::placeholder {
+      color: var(--placeholder);
     }
 
     .double-input:focus {
@@ -140,10 +195,10 @@
     .double-btn-primary {
       background: linear-gradient(120deg, var(--blue) 0%, #1d4ed8 52%, var(--orange) 135%);
       color: #ffffff;
-      border: 2px solid #12110e;
+      border: 2px solid var(--frame-ink);
       box-shadow:
         5px 5px 0px var(--orange),
-        10px 10px 0px #12110e;
+        10px 10px 0px var(--frame-ink);
       transition: transform 140ms ease, box-shadow 140ms ease;
     }
 
@@ -151,51 +206,67 @@
       transform: translate(-2px, -2px);
       box-shadow:
         7px 7px 0px var(--orange),
-        12px 12px 0px #12110e;
+        12px 12px 0px var(--frame-ink);
     }
 
     .double-btn-primary:active:not(:disabled) {
       transform: translate(3px, 3px);
       box-shadow:
         2px 2px 0px var(--orange),
-        4px 4px 0px #12110e;
+        4px 4px 0px var(--frame-ink);
     }
 
     .tool-btn {
       background: var(--surface);
-      border: 1.5px solid #12110e;
+      border: 1.5px solid var(--frame-ink);
+      color: var(--ink);
       box-shadow: 2px 2px 0px var(--blue);
       transition: transform 120ms ease, box-shadow 120ms ease, background 120ms ease;
     }
 
     .tool-btn:hover {
-      background: #463b2d;
+      background: var(--tool-hover);
       transform: translate(-1px, -1px);
       box-shadow: 3px 3px 0px var(--orange);
     }
 
-    .via-badge {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 0.18rem 0.55rem;
+    .theme-pill {
+      border: 1.5px solid var(--frame-ink);
+      background: var(--surface-alt);
+      box-shadow: 3px 3px 0px var(--blue);
+    }
+
+    .theme-btn {
+      padding: 0.35rem 0.7rem;
       font-size: 0.7rem;
       font-weight: 700;
-      letter-spacing: 0.08em;
-      border: 1.5px solid #12110e;
-      background: rgba(37, 99, 235, 0.24);
-      color: #93c5fd;
-      box-shadow: 2px 2px 0px var(--orange);
+      color: var(--muted);
+      cursor: pointer;
+      transition: background 120ms ease, color 120ms ease;
+    }
+
+    .theme-btn[aria-pressed="true"] {
+      background: var(--blue);
+      color: #ffffff;
+    }
+
+    .theme-btn[data-theme-choice="light"][aria-pressed="true"] {
+      background: var(--orange);
+      color: #ffffff;
     }
 
     .grid-node-input {
       background: var(--field);
-      border: 1.5px solid #575246;
+      border: 1.5px solid var(--border-subtle);
       padding: 0.5rem 0.625rem;
       font-size: 0.75rem;
       color: var(--ink);
       width: 100%;
       transition: border-color 130ms ease, box-shadow 130ms ease, background 130ms ease;
+    }
+
+    .grid-node-input::placeholder {
+      color: var(--placeholder);
     }
 
     .grid-node-input:focus {
@@ -211,12 +282,12 @@
 
     ::-webkit-scrollbar-track {
       background: var(--surface-alt);
-      border-left: 1px solid #12110e;
+      border-left: 1px solid var(--frame-ink);
     }
 
     ::-webkit-scrollbar-thumb {
       background: var(--orange);
-      border: 1.5px solid #12110e;
+      border: 1.5px solid var(--frame-ink);
     }
   </style>
 </head>
@@ -242,58 +313,59 @@
   <main class="w-full max-w-4xl double-frame rounded-none p-6 sm:p-8 md:p-10 space-y-7 mb-4 mr-4">
 
     <!-- Header -->
-    <header class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b-2 border-[#12110e] pb-5">
-      <div class="space-y-2">
-        <div class="flex flex-wrap items-center gap-2.5">
-          <span class="via-badge font-mono">EKR // PCB-01</span>
-          <span class="font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-[#fb923c]">
-            Circuit Dispatch Desk
-          </span>
-        </div>
-        <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-[#f3efe6]">
-          Mass Email Protocol
+    <header class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b-2 border-[var(--frame-ink)] pb-5">
+      <div class="space-y-1.5">
+        <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">
+          Mass Email Protocol — EKR
         </h1>
-        <p class="text-xs sm:text-sm text-[#b6afa0]">
-          Route <span class="font-mono font-bold text-[#60a5fa]">1–50</span> recipients with rich formatting, raw HTML injection, and up to <span class="font-mono font-bold text-[#fb923c]">10.00 MB</span> payload limits.
+        <p class="text-xs sm:text-sm text-[var(--muted)]">
+          Send <span class="font-mono font-bold text-[var(--blue-text)]">1–50</span> emails at once with rich formatting, raw HTML, and up to <span class="font-mono font-bold text-[var(--orange-text)]">10.00 MB</span> total attachments.
         </p>
       </div>
 
-      <div class="flex items-center gap-2.5 self-start md:self-auto px-3.5 py-2 bg-[#24221d] border-[1.5px] border-[#12110e] shadow-[3px_3px_0px_#2563eb]">
-        <span class="w-2.5 h-2.5 bg-[#f97316] border border-[#12110e] inline-block"></span>
-        <span class="font-mono text-[11px] font-bold uppercase tracking-wider text-[#f3efe6]">Bus Width: 50</span>
+      <div class="flex flex-wrap items-center gap-2.5 self-start md:self-auto">
+        <div class="theme-pill inline-flex font-mono" role="group" aria-label="Theme switcher">
+          <button type="button" class="theme-btn" data-theme-choice="dark" aria-pressed="true" onclick="setTheme('dark')">Dark</button>
+          <button type="button" class="theme-btn" data-theme-choice="light" aria-pressed="false" onclick="setTheme('light')">Light</button>
+        </div>
+
+        <div class="flex items-center gap-2 px-3 py-1.5 bg-[var(--surface-alt)] border-[1.5px] border-[var(--frame-ink)] shadow-[3px_3px_0px_var(--orange)]">
+          <span class="w-2.5 h-2.5 bg-[var(--orange-bright)] border border-[var(--frame-ink)] inline-block"></span>
+          <span class="font-mono text-[11px] font-bold uppercase tracking-wider">Max 50</span>
+        </div>
       </div>
     </header>
 
     <!-- Sender Name -->
     <section class="space-y-2">
-      <label for="senderName" class="flex items-center justify-between text-xs font-mono font-bold uppercase tracking-wider text-[#f3efe6]">
+      <label for="senderName" class="flex items-center justify-between text-xs font-mono font-bold uppercase tracking-wider">
         <span>Sender Profile Name (Display Mask)</span>
-        <span class="text-[#60a5fa]">PIN 01 // REQUIRED</span>
+        <span class="text-[var(--blue-text)]">Required</span>
       </label>
       <input
         type="text"
         id="senderName"
         placeholder="e.g., Earth Kumar Roy"
-        class="w-full double-input rounded-none px-4 py-3 text-sm placeholder:text-[#7c7566]">
+        class="w-full double-input rounded-none px-4 py-3 text-sm">
     </section>
 
     <!-- Addressing Architecture -->
     <section class="double-card p-4 sm:p-5 space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="flex items-center gap-2.5">
-          <span class="w-3 h-3 bg-[#3b82f6] border border-[#12110e] shadow-[2px_2px_0px_#ea580c]"></span>
-          <label class="text-xs font-mono font-bold uppercase tracking-wider text-[#f3efe6]">
+          <span class="w-3 h-3 bg-[var(--blue-bright)] border border-[var(--frame-ink)] shadow-[2px_2px_0px_var(--orange)]"></span>
+          <label class="text-xs font-mono font-bold uppercase tracking-wider">
             Addressing Architecture
           </label>
         </div>
 
-        <div class="inline-flex bg-[#1e1d19] p-1 border-[1.5px] border-[#12110e] gap-1">
-          <label class="flex items-center gap-2 px-3 py-1.5 text-xs font-semibold cursor-pointer text-[#d6d0c2] has-[:checked]:bg-[#2563eb] has-[:checked]:text-white transition-colors">
-            <input type="radio" name="addressMode" id="commaRadio" checked onchange="toggleAddressing('comma')" class="accent-[#f97316]">
+        <div class="inline-flex bg-[var(--field)] p-1 border-[1.5px] border-[var(--frame-ink)] gap-1">
+          <label class="flex items-center gap-2 px-3 py-1.5 text-xs font-semibold cursor-pointer text-[var(--muted)] has-[:checked]:bg-[var(--blue)] has-[:checked]:text-white transition-colors">
+            <input type="radio" name="addressMode" id="commaRadio" checked onchange="toggleAddressing('comma')" class="accent-[var(--orange-bright)]">
             <span>Comma Vector</span>
           </label>
-          <label class="flex items-center gap-2 px-3 py-1.5 text-xs font-semibold cursor-pointer text-[#d6d0c2] has-[:checked]:bg-[#ea580c] has-[:checked]:text-white transition-colors">
-            <input type="radio" name="addressMode" id="gridRadio" onchange="toggleAddressing('grid')" class="accent-[#3b82f6]">
+          <label class="flex items-center gap-2 px-3 py-1.5 text-xs font-semibold cursor-pointer text-[var(--muted)] has-[:checked]:bg-[var(--orange)] has-[:checked]:text-white transition-colors">
+            <input type="radio" name="addressMode" id="gridRadio" onchange="toggleAddressing('grid')" class="accent-[var(--blue-bright)]">
             <span>Matrix Nodes (1–50)</span>
           </label>
         </div>
@@ -306,9 +378,9 @@
           placeholder="target1@domain.com, target2@domain.com, target3@domain.com"
           rows="3"
           oninput="liveValidateComma()"
-          class="w-full double-input rounded-none p-3.5 text-sm font-mono placeholder:text-[#7c7566] resize-none"></textarea>
+          class="w-full double-input rounded-none p-3.5 text-sm font-mono resize-none"></textarea>
 
-        <div id="invalidEmailsBox" class="hidden mt-3 p-3.5 bg-[#3b151a] border-[1.5px] border-[#f43f5e] shadow-[4px_4px_0px_rgba(234,88,12,0.45)] text-xs text-[#fecdd3] space-y-2">
+        <div id="invalidEmailsBox" class="hidden mt-3 p-3.5 bg-[var(--error-bg)] border-[1.5px] border-[#f43f5e] shadow-[4px_4px_0px_var(--orange-soft)] text-xs text-[var(--error-text)] space-y-2">
           <div class="font-mono font-bold uppercase tracking-wider flex items-center gap-1.5">
             ⚠ Invalid email formats detected
           </div>
@@ -320,10 +392,10 @@
       <div id="gridUI" class="hidden">
         <div
           id="gridContainer"
-          class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5 max-h-[196px] overflow-y-auto p-3 bg-[#1b1a16] border-[1.5px] border-[#12110e]">
+          class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5 max-h-[196px] overflow-y-auto p-3 bg-[var(--surface-alt)] border-[1.5px] border-[var(--frame-ink)]">
         </div>
 
-        <div id="invalidGridBox" class="hidden mt-3 p-3.5 bg-[#3b151a] border-[1.5px] border-[#f43f5e] shadow-[4px_4px_0px_rgba(234,88,12,0.45)] text-xs text-[#fecdd3] space-y-2">
+        <div id="invalidGridBox" class="hidden mt-3 p-3.5 bg-[var(--error-bg)] border-[1.5px] border-[#f43f5e] shadow-[4px_4px_0px_var(--orange-soft)] text-xs text-[var(--error-text)] space-y-2">
           <div class="font-mono font-bold uppercase tracking-wider flex items-center gap-1.5">
             ⚠ Invalid email formats in matrix
           </div>
@@ -334,34 +406,34 @@
 
     <!-- Subject -->
     <section class="space-y-2">
-      <label for="subject" class="flex items-center justify-between text-xs font-mono font-bold uppercase tracking-wider text-[#f3efe6]">
+      <label for="subject" class="flex items-center justify-between text-xs font-mono font-bold uppercase tracking-wider">
         <span>Subject Heading</span>
-        <span class="text-[#fb923c]">PIN 02 // REQUIRED</span>
+        <span class="text-[var(--orange-text)]">Required</span>
       </label>
       <input
         type="text"
         id="subject"
         placeholder="Broadcast Entry Subject Line Identifier"
-        class="w-full double-input rounded-none px-4 py-3 text-sm placeholder:text-[#7c7566]">
+        class="w-full double-input rounded-none px-4 py-3 text-sm">
     </section>
 
     <!-- Rich Text & HTML Composer -->
     <section class="space-y-0">
-      <div class="flex flex-wrap items-center justify-between bg-[#24221d] border-[1.5px] border-[#12110e] p-2.5 gap-2">
+      <div class="flex flex-wrap items-center justify-between bg-[var(--surface-alt)] border-[1.5px] border-[var(--frame-ink)] p-2.5 gap-2">
         <div class="flex flex-wrap items-center gap-1.5">
-          <button type="button" onclick="execFormat('bold')" class="tool-btn px-3 py-1.5 text-xs font-bold text-[#f3efe6]" title="Bold">B</button>
-          <button type="button" onclick="execFormat('italic')" class="tool-btn px-3 py-1.5 text-xs italic font-semibold text-[#f3efe6]" title="Italic">I</button>
-          <button type="button" onclick="execFormat('underline')" class="tool-btn px-3 py-1.5 text-xs underline font-semibold text-[#f3efe6]" title="Underline">U</button>
-          <button type="button" onclick="openLinkOverlay()" class="tool-btn px-3 py-1.5 text-xs font-bold text-[#60a5fa]">
+          <button type="button" onclick="execFormat('bold')" class="tool-btn px-3 py-1.5 text-xs font-bold" title="Bold">B</button>
+          <button type="button" onclick="execFormat('italic')" class="tool-btn px-3 py-1.5 text-xs italic font-semibold" title="Italic">I</button>
+          <button type="button" onclick="execFormat('underline')" class="tool-btn px-3 py-1.5 text-xs underline font-semibold" title="Underline">U</button>
+          <button type="button" onclick="openLinkOverlay()" class="tool-btn px-3 py-1.5 text-xs font-bold text-[var(--blue-text)]">
             🔗 Insert Link
           </button>
-          <button type="button" onclick="openHtmlOverlay()" class="tool-btn px-3 py-1.5 text-xs font-mono font-bold text-[#fb923c]">
+          <button type="button" onclick="openHtmlOverlay()" class="tool-btn px-3 py-1.5 text-xs font-mono font-bold text-[var(--orange-text)]">
             &lt;/&gt; Inject Raw HTML
           </button>
         </div>
 
         <div class="flex flex-wrap items-center gap-2 text-xs">
-          <select onchange="execFormat('fontName', this.value)" class="bg-[#1e1d19] border-[1.5px] border-[#12110e] px-2 py-1.5 text-[#f3efe6] font-medium focus:outline-none">
+          <select onchange="execFormat('fontName', this.value)" class="bg-[var(--field)] border-[1.5px] border-[var(--frame-ink)] px-2 py-1.5 text-[var(--ink)] font-medium focus:outline-none">
             <option value="Segoe UI">Segoe UI</option>
             <option value="Arial">Arial</option>
             <option value="Cascadia Code">Cascadia Code</option>
@@ -369,12 +441,12 @@
             <option value="Times New Roman">Times New Roman</option>
             <option value="Verdana">Verdana</option>
           </select>
-          <select onchange="execFormat('fontSize', this.value)" class="bg-[#1e1d19] border-[1.5px] border-[#12110e] px-2 py-1.5 text-[#f3efe6] font-medium focus:outline-none">
+          <select onchange="execFormat('fontSize', this.value)" class="bg-[var(--field)] border-[1.5px] border-[var(--frame-ink)] px-2 py-1.5 text-[var(--ink)] font-medium focus:outline-none">
             <option value="2">Small</option>
             <option value="3" selected>Normal</option>
             <option value="5">Large</option>
           </select>
-          <button type="button" onclick="document.getElementById('colorPicker').click()" class="tool-btn px-2.5 py-1.5 text-xs font-semibold text-[#f3efe6]">
+          <button type="button" onclick="document.getElementById('colorPicker').click()" class="tool-btn px-2.5 py-1.5 text-xs font-semibold">
             Color
           </button>
           <input type="color" id="colorPicker" class="hidden" onchange="execFormat('foreColor', this.value)">
@@ -385,36 +457,45 @@
         id="htmlCanvas"
         contenteditable="true"
         style="min-height: 220px;"
-        class="w-full bg-[#1e1d19] border-[1.5px] border-t-0 border-[#12110e] p-4 sm:p-5 text-sm text-[#f3efe6] focus:outline-none focus:bg-[#22201b] overflow-y-auto text-left shadow-[inset_0_2px_0_rgba(59,130,246,0.18)]">
+        class="w-full bg-[var(--field)] border-[1.5px] border-t-0 border-[var(--frame-ink)] p-4 sm:p-5 text-sm text-[var(--ink)] focus:outline-none focus:bg-[var(--canvas-focus)] overflow-y-auto text-left shadow-[inset_0_2px_0_var(--blue-soft)]">
       </div>
     </section>
 
     <!-- Attachments -->
-    <section class="double-card p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-      <div class="space-y-1">
-        <span class="text-xs font-mono font-bold uppercase tracking-wider text-[#60a5fa] block">
-          Payload Integrity
-        </span>
-        <p class="text-xs text-[#b6afa0]">
-          Total attachment ceiling: <span class="font-mono font-bold text-[#fb923c]">10.00 MB</span> across all selected files.
-        </p>
+    <section class="double-card p-4 sm:p-5 space-y-3.5">
+      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <span class="text-xs font-mono font-bold uppercase tracking-wider text-[var(--blue-text)] block">
+            Payload Integrity
+          </span>
+          <p class="text-xs text-[var(--muted)]">
+            Select multiple files one by one or together up to <span class="font-mono font-bold text-[var(--orange-text)]">10.00 MB</span> total.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+          <input type="file" id="filesArray" multiple class="hidden" onchange="handleFilesSelected(this.files)">
+          <button type="button" onclick="document.getElementById('filesArray').click()" class="tool-btn flex-1 sm:flex-initial px-4 py-2.5 text-xs font-mono font-bold uppercase tracking-wider flex items-center justify-center gap-2">
+            <span>📎 Add Documents</span>
+          </button>
+          <button type="button" id="clearFilesBtn" onclick="clearAllFiles()" class="hidden tool-btn px-3 py-2.5 text-xs font-mono font-bold uppercase text-[#f43f5e]">
+            Clear
+          </button>
+        </div>
       </div>
-      <div class="w-full sm:w-auto">
-        <input type="file" id="filesArray" multiple class="hidden" onchange="updateFileStateDisplay()">
-        <button type="button" onclick="document.getElementById('filesArray').click()" class="tool-btn w-full sm:w-auto px-4 py-2.5 text-xs font-mono font-bold uppercase tracking-wider text-[#f3efe6] flex items-center justify-center gap-2">
-          <span>📎 Select Documents</span>
-        </button>
+
+      <div id="fileMetricBar" class="hidden justify-between font-mono text-xs font-semibold pt-2 border-t border-[var(--border-subtle)]/50">
+        <span id="fileCount"></span>
+        <span id="fileSize"></span>
       </div>
+
+      <div id="fileNotice" class="hidden text-xs font-mono px-3 py-2 bg-[var(--error-bg)] border border-[#f43f5e] text-[var(--error-text)]"></div>
+
+      <ul id="fileListContainer" class="hidden space-y-1.5 max-h-48 overflow-y-auto pr-1"></ul>
     </section>
 
-    <div id="fileMetricBar" class="hidden justify-between font-mono text-xs font-semibold text-[#f3efe6] px-1">
-      <span id="fileCount"></span>
-      <span id="fileSize"></span>
-    </div>
-
     <!-- Validation & Status Messages -->
-    <div id="validationMsg" class="hidden p-4 bg-[#3b151a] border-2 border-[#f43f5e] shadow-[5px_5px_0px_#ea580c] text-xs text-[#fecdd3] space-y-1"></div>
-    <div id="successMsg" class="hidden p-4 bg-[#172845] border-2 border-[#3b82f6] shadow-[5px_5px_0px_#ea580c] text-xs text-[#bfdbfe] font-semibold"></div>
+    <div id="validationMsg" class="hidden p-4 bg-[var(--error-bg)] border-2 border-[#f43f5e] shadow-[5px_5px_0px_var(--orange)] text-xs text-[var(--error-text)] space-y-1"></div>
+    <div id="successMsg" class="hidden p-4 bg-[var(--valid-bg)] border-2 border-[var(--blue-bright)] shadow-[5px_5px_0px_var(--orange)] text-xs text-[var(--valid-text)] font-semibold"></div>
 
     <!-- Dispatch Controls -->
     <section class="pt-1 flex flex-col items-center justify-center space-y-4">
@@ -426,75 +507,198 @@
         <span>Initialize Transmission Batch</span>
       </button>
 
-      <div id="telemetryBox" class="hidden w-full bg-[#24221d] border-[1.5px] border-[#12110e] shadow-[4px_4px_0px_#2563eb] p-3.5 flex items-center gap-3 text-xs">
-        <span class="w-3 h-3 bg-[#f97316] border border-[#12110e] animate-ping inline-block shrink-0"></span>
-        <span id="telemetryStatus" class="font-mono font-semibold text-[#f3efe6] tracking-wide uppercase">Pipeline Idle</span>
+      <div id="telemetryBox" class="hidden w-full bg-[var(--surface-alt)] border-[1.5px] border-[var(--frame-ink)] shadow-[4px_4px_0px_var(--blue)] p-3.5 flex items-center gap-3 text-xs">
+        <span class="w-3 h-3 bg-[var(--orange-bright)] border border-[var(--frame-ink)] animate-ping inline-block shrink-0"></span>
+        <span id="telemetryStatus" class="font-mono font-semibold tracking-wide uppercase">Pipeline Idle</span>
       </div>
     </section>
 
   </main>
 
   <!-- Raw HTML Modal -->
-  <div id="modalOverlay" class="fixed inset-0 bg-[#12110e]/75 backdrop-blur-[2px] hidden z-50 flex items-center justify-center p-4">
-    <div class="bg-[#34312b] border-2 border-[#12110e] shadow-[8px_8px_0px_#2563eb,16px_16px_0px_#ea580c] w-full max-w-2xl p-6 space-y-4">
-      <div class="flex justify-between items-center border-b border-[#575246] pb-3">
-        <h3 class="text-xs font-mono font-bold uppercase tracking-wider text-[#f3efe6]">
+  <div id="modalOverlay" class="fixed inset-0 bg-[var(--overlay-bg)] backdrop-blur-[2px] hidden z-50 flex items-center justify-center p-4">
+    <div class="bg-[var(--surface)] border-2 border-[var(--frame-ink)] shadow-[8px_8px_0px_var(--blue),16px_16px_0px_var(--orange)] w-full max-w-2xl p-6 space-y-4">
+      <div class="flex justify-between items-center border-b border-[var(--border-subtle)] pb-3">
+        <h3 class="text-xs font-mono font-bold uppercase tracking-wider">
           Raw HTML Injection Interface
         </h3>
-        <button type="button" onclick="closeHtmlOverlay()" class="text-[#b6afa0] hover:text-[#fb923c] text-xl font-bold leading-none">&times;</button>
+        <button type="button" onclick="closeHtmlOverlay()" class="text-[var(--muted)] hover:text-[var(--orange-text)] text-xl font-bold leading-none">&times;</button>
       </div>
       <textarea
         id="rawHtmlField"
-        class="w-full h-64 double-input p-3.5 font-mono text-xs text-[#93c5fd]"
-        placeholder="<div style='color: #60a5fa;'>Markup Structure Block Data</div>"></textarea>
+        class="w-full h-64 double-input p-3.5 font-mono text-xs text-[var(--badge-text)]"
+        placeholder="<div style='color: #2563eb;'>Markup Structure Block Data</div>"></textarea>
       <div class="flex justify-end gap-2.5">
-        <button type="button" onclick="closeHtmlOverlay()" class="tool-btn px-4 py-2 text-xs font-semibold text-[#f3efe6]">Cancel</button>
+        <button type="button" onclick="closeHtmlOverlay()" class="tool-btn px-4 py-2 text-xs font-semibold">Cancel</button>
         <button type="button" onclick="applyRawHtml()" class="double-btn-primary px-5 py-2 text-xs font-mono font-bold uppercase tracking-wider">Inject Frame</button>
       </div>
     </div>
   </div>
 
   <!-- Hyperlink Modal -->
-  <div id="linkOverlay" class="fixed inset-0 bg-[#12110e]/75 backdrop-blur-[2px] hidden z-50 flex items-center justify-center p-4">
-    <div class="bg-[#34312b] border-2 border-[#12110e] shadow-[8px_8px_0px_#ea580c,16px_16px_0px_#2563eb] w-full max-w-md p-6 space-y-4">
-      <div class="flex justify-between items-center border-b border-[#575246] pb-3">
-        <h3 class="text-xs font-mono font-bold uppercase tracking-wider text-[#f3efe6]">
+  <div id="linkOverlay" class="fixed inset-0 bg-[var(--overlay-bg)] backdrop-blur-[2px] hidden z-50 flex items-center justify-center p-4">
+    <div class="bg-[var(--surface)] border-2 border-[var(--frame-ink)] shadow-[8px_8px_0px_var(--orange),16px_16px_0px_var(--blue)] w-full max-w-md p-6 space-y-4">
+      <div class="flex justify-between items-center border-b border-[var(--border-subtle)] pb-3">
+        <h3 class="text-xs font-mono font-bold uppercase tracking-wider">
           Insert Hyperlink Asset
         </h3>
-        <button type="button" onclick="closeLinkOverlay()" class="text-[#b6afa0] hover:text-[#fb923c] text-xl font-bold leading-none">&times;</button>
+        <button type="button" onclick="closeLinkOverlay()" class="text-[var(--muted)] hover:text-[var(--orange-text)] text-xl font-bold leading-none">&times;</button>
       </div>
       <div class="space-y-3">
         <div>
-          <label class="text-[11px] font-mono font-bold uppercase tracking-wider text-[#b6afa0] block mb-1">Name to Display</label>
+          <label class="text-[11px] font-mono font-bold uppercase tracking-wider text-[var(--muted)] block mb-1">Name to Display</label>
           <input
             type="text"
             id="hyperlinkNameField"
             placeholder="e.g., Click Here"
-            class="w-full double-input p-2.5 text-xs font-mono text-[#f3efe6]">
+            class="w-full double-input p-2.5 text-xs font-mono">
         </div>
         <div>
-          <label class="text-[11px] font-mono font-bold uppercase tracking-wider text-[#b6afa0] block mb-1">Link Target URL</label>
+          <label class="text-[11px] font-mono font-bold uppercase tracking-wider text-[var(--muted)] block mb-1">Link Target URL</label>
           <input
             type="text"
             id="hyperlinkUrlField"
             placeholder="https://example.com"
-            class="w-full double-input p-2.5 text-xs font-mono text-[#93c5fd]">
+            class="w-full double-input p-2.5 text-xs font-mono text-[var(--badge-text)]">
         </div>
       </div>
       <div class="flex justify-end gap-2.5 pt-2">
-        <button type="button" onclick="closeLinkOverlay()" class="tool-btn px-4 py-2 text-xs font-semibold text-[#f3efe6]">Cancel</button>
+        <button type="button" onclick="closeLinkOverlay()" class="tool-btn px-4 py-2 text-xs font-semibold">Cancel</button>
         <button type="button" onclick="applyHyperlinkNode()" class="double-btn-primary px-5 py-2 text-xs font-mono font-bold uppercase tracking-wider">Apply Link</button>
       </div>
     </div>
   </div>
 
   <script>
+    const MAX_PAYLOAD_BYTES = 10485760; // 10.00 MB
     let storedRawTemplate = "";
     let capturedTextSelectionRange = null;
+    let queuedFileTransfer = new DataTransfer();
 
     const GRID_BASE_CLASS = "grid-node-input font-mono";
-    const GRID_VALID_CLASS = "grid-node-input font-mono bg-[#172845] border-[#3b82f6] text-[#bfdbfe] shadow-[2px_2px_0px_rgba(37,99,235,0.45)]";
-    const GRID_INVALID_CLASS = "grid-node-input font-mono bg-[#3b151a] border-[#f43f5e] text-[#fecdd3] shadow-[2px_2px_0px_#ea580c]";
+    const GRID_VALID_CLASS = "grid-node-input font-mono bg-[var(--valid-bg)] border-[var(--blue-bright)] text-[var(--valid-text)] shadow-[2px_2px_0px_var(--blue-soft)]";
+    const GRID_INVALID_CLASS = "grid-node-input font-mono bg-[var(--error-bg)] border-[#f43f5e] text-[var(--error-text)] shadow-[2px_2px_0px_var(--orange-soft)]";
+
+    function setTheme(theme) {
+      const choice = theme === "light" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", choice);
+      try { localStorage.setItem("ekr_theme", choice); } catch (_) {}
+      document.querySelectorAll(".theme-btn").forEach(btn => {
+        btn.setAttribute("aria-pressed", String(btn.dataset.themeChoice === choice));
+      });
+    }
+
+    function initTheme() {
+      let saved = "dark";
+      try { saved = localStorage.getItem("ekr_theme") || "dark"; } catch (_) {}
+      setTheme(saved);
+    }
+
+    function formatBytes(bytes) {
+      if (bytes < 1024) return `${bytes} B`;
+      if (bytes < 1048576) return `${(bytes / 1024).toFixed(1)} KB`;
+      return `${(bytes / 1048576).toFixed(2)} MB`;
+    }
+
+    function escapeHtml(text) {
+      return text.replace(/[&<>"']/g, ch => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[ch]));
+    }
+
+    function handleFilesSelected(incomingFiles) {
+      const notice = document.getElementById("fileNotice");
+      notice.classList.add("hidden");
+      notice.textContent = "";
+
+      const rejected = [];
+      const existing = Array.from(queuedFileTransfer.files);
+      let runningTotal = existing.reduce((sum, f) => sum + f.size, 0);
+
+      Array.from(incomingFiles).forEach(file => {
+        const duplicateIdx = existing.findIndex(f => f.name === file.name && f.size === file.size && f.lastModified === file.lastModified);
+        if (duplicateIdx !== -1) {
+          runningTotal -= existing[duplicateIdx].size;
+          existing.splice(duplicateIdx, 1);
+        }
+        if (runningTotal + file.size > MAX_PAYLOAD_BYTES) {
+          rejected.push(file.name);
+        } else {
+          existing.push(file);
+          runningTotal += file.size;
+        }
+      });
+
+      const nextTransfer = new DataTransfer();
+      existing.forEach(f => nextTransfer.items.add(f));
+      queuedFileTransfer = nextTransfer;
+
+      const inputEl = document.getElementById("filesArray");
+      inputEl.files = queuedFileTransfer.files;
+
+      if (rejected.length > 0) {
+        notice.textContent = `Skipped (exceeds 10.00 MB limit): ${rejected.join(", ")}`;
+        notice.classList.remove("hidden");
+      }
+
+      updateFileStateDisplay();
+    }
+
+    function removeQueuedFile(index) {
+      const nextTransfer = new DataTransfer();
+      Array.from(queuedFileTransfer.files).forEach((file, idx) => {
+        if (idx !== index) nextTransfer.items.add(file);
+      });
+      queuedFileTransfer = nextTransfer;
+      document.getElementById("filesArray").files = queuedFileTransfer.files;
+      document.getElementById("fileNotice").classList.add("hidden");
+      updateFileStateDisplay();
+    }
+
+    function clearAllFiles() {
+      queuedFileTransfer = new DataTransfer();
+      document.getElementById("filesArray").value = "";
+      document.getElementById("fileNotice").classList.add("hidden");
+      updateFileStateDisplay();
+    }
+
+    function updateFileStateDisplay() {
+      const fileList = queuedFileTransfer.files;
+      const displayBar = document.getElementById("fileMetricBar");
+      const listContainer = document.getElementById("fileListContainer");
+      const clearBtn = document.getElementById("clearFilesBtn");
+
+      if (!fileList.length) {
+        displayBar.classList.add("hidden");
+        displayBar.classList.remove("flex");
+        listContainer.classList.add("hidden");
+        listContainer.innerHTML = "";
+        clearBtn.classList.add("hidden");
+        return;
+      }
+
+      let totalBytes = 0;
+      for (let i = 0; i < fileList.length; i++) totalBytes += fileList[i].size;
+      const mbConversion = (totalBytes / 1048576).toFixed(2);
+
+      document.getElementById("fileCount").textContent = `Selected Assets: ${fileList.length} file(s)`;
+      document.getElementById("fileSize").textContent = `Allocated Load: ${mbConversion} / 10.00 MB`;
+      displayBar.classList.remove("hidden");
+      displayBar.classList.add("flex");
+      displayBar.classList.toggle("text-[#f43f5e]", totalBytes > MAX_PAYLOAD_BYTES);
+      clearBtn.classList.remove("hidden");
+
+      listContainer.innerHTML = Array.from(fileList).map((file, idx) => `
+        <li class="flex items-center justify-between gap-3 px-3 py-2 bg-[var(--field)] border border-[var(--border-subtle)] text-xs font-mono">
+          <span class="truncate text-[var(--ink)]" title="${escapeHtml(file.name)}">${idx + 1}. ${escapeHtml(file.name)}</span>
+          <div class="flex items-center gap-3 shrink-0">
+            <span class="text-[var(--muted)]">${formatBytes(file.size)}</span>
+            <button type="button" onclick="removeQueuedFile(${idx})" class="text-[#f43f5e] hover:underline font-bold" aria-label="Remove ${escapeHtml(file.name)}">Remove</button>
+          </div>
+        </li>
+      `).join("");
+      listContainer.classList.remove("hidden");
+    }
 
     function isValidEmail(email) {
       return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
@@ -527,7 +731,7 @@
       const list = document.getElementById("invalidEmailsList");
 
       if (invalid.length > 0) {
-        list.innerHTML = invalid.map(e => `<span class="px-2 py-0.5 bg-[#1e1d19] border border-[#f43f5e] text-[#fecdd3] select-all">${e}</span>`).join("");
+        list.innerHTML = invalid.map(e => `<span class="px-2 py-0.5 bg-[var(--field)] border border-[#f43f5e] text-[var(--error-text)] select-all">${escapeHtml(e)}</span>`).join("");
         box.classList.remove("hidden");
       } else {
         box.classList.add("hidden");
@@ -557,7 +761,7 @@
       const list = document.getElementById("invalidGridList");
 
       if (invalid.length > 0) {
-        list.innerHTML = invalid.map(e => `<span class="px-2 py-0.5 bg-[#1e1d19] border border-[#f43f5e] text-[#fecdd3] select-all">${e}</span>`).join("");
+        list.innerHTML = invalid.map(e => `<span class="px-2 py-0.5 bg-[var(--field)] border border-[#f43f5e] text-[var(--error-text)] select-all">${escapeHtml(e)}</span>`).join("");
         box.classList.remove("hidden");
       } else {
         box.classList.add("hidden");
@@ -602,7 +806,7 @@
         formattedUrl = 'https://' + formattedUrl;
       }
 
-      const anchorElement = `<a href="${formattedUrl}" target="_blank" style="color: #60a5fa; text-decoration: underline; font-weight: 600;">${displayName}</a>`;
+      const anchorElement = `<a href="${escapeHtml(formattedUrl)}" target="_blank" style="color: #2563eb; text-decoration: underline; font-weight: 600;">${escapeHtml(displayName)}</a>`;
 
       canvas.focus();
       if (capturedTextSelectionRange) {
@@ -633,25 +837,9 @@
       closeHtmlOverlay();
     }
 
-    function updateFileStateDisplay() {
-      const fileList = document.getElementById("filesArray").files;
-      const displayBar = document.getElementById("fileMetricBar");
-      if (!fileList.length) { displayBar.classList.add("hidden"); return; }
-
-      let totalBytes = 0;
-      for (let i = 0; i < fileList.length; i++) totalBytes += fileList[i].size;
-      const mbConversion = (totalBytes / 1048576).toFixed(2);
-
-      document.getElementById("fileCount").textContent = `Selected Assets: ${fileList.length} component(s)`;
-      document.getElementById("fileSize").textContent = `Allocated Load: ${mbConversion} / 10.00 MB`;
-      displayBar.classList.remove("hidden");
-      displayBar.classList.add("flex");
-      displayBar.classList.toggle("text-[#fda4af]", totalBytes > 10485760);
-    }
-
     function showError(messagesArray) {
       const box = document.getElementById("validationMsg");
-      box.innerHTML = `<div class="font-mono font-bold uppercase mb-1 tracking-wider text-xs">Transmission Fault Block Found</div><ul class="list-disc list-inside space-y-0.5">` + messagesArray.map(m => `<li>${m}</li>`).join("") + `</ul>`;
+      box.innerHTML = `<div class="font-mono font-bold uppercase mb-1 tracking-wider text-xs">Transmission Fault Block Found</div><ul class="list-disc list-inside space-y-0.5">` + messagesArray.map(m => `<li>${escapeHtml(m)}</li>`).join("") + `</ul>`;
       box.classList.remove("hidden");
       document.getElementById("successMsg").classList.add("hidden");
     }
@@ -715,10 +903,10 @@
       if (!subjectLine) validationFaultLogs.push("Parameter Flag Missing: Subject identifier block must contain string payload parameters.");
       if (!bodyContent || bodyContent === "<br>") validationFaultLogs.push("Payload Vacant: Base transmission layout workspace cannot resolve while empty.");
 
-      const activeFiles = document.getElementById("filesArray").files;
+      const activeFiles = queuedFileTransfer.files;
       let globalBytesCount = 0;
       for (let i = 0; i < activeFiles.length; i++) globalBytesCount += activeFiles[i].size;
-      if (globalBytesCount > 10485760) validationFaultLogs.push("Payload Ceiling Restriction: Attachment bytes load array exceeds allocated absolute limit parameters of 10 MB.");
+      if (globalBytesCount > MAX_PAYLOAD_BYTES) validationFaultLogs.push("Payload Ceiling Restriction: Attachment bytes load array exceeds allocated absolute limit parameters of 10 MB.");
 
       if (validationFaultLogs.length > 0) {
         showError(validationFaultLogs);
@@ -790,13 +978,14 @@
       document.getElementById("invalidGridBox").classList.add("hidden");
       document.getElementById("subject").value = "";
       document.getElementById("htmlCanvas").innerHTML = "";
-      document.getElementById("filesArray").value = "";
-      document.getElementById("fileMetricBar").classList.add("hidden");
-      document.getElementById("fileMetricBar").classList.remove("flex");
+      clearAllFiles();
       storedRawTemplate = "";
     }
 
-    window.onload = buildAddressingGrid;
+    window.onload = () => {
+      initTheme();
+      buildAddressingGrid();
+    };
   </script>
 </body>
 
